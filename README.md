@@ -80,12 +80,12 @@ The major folders and their functions in PerioGT are organized as follows:
 ## :rocket: Quick Start
 This section provides a minimal example to get started with either end-to-end fine-tuning 
 or feature extraction using the pretrained checkpoint. 
-All commands in this section are assumed to be run from within the `PerioGT_common/scipts/` directory.
+All commands in this section are assumed to be run from within the `PerioGT_common/scripts/` directory.
 
 ### Download Pretrained Checkpoint
 Create the target directory to store the pretrained model:
 ```
-mkdir -p checkpoints/pretrained/light/
+mkdir -p ../checkpoints/pretrained/light/
 ```
 Then download `pretrained_ckpt.zip` (350 MB) from [link](https://zenodo.org/records/17035498). 
 Extract it and place the `base.pth` file into the directory you just created.
@@ -97,7 +97,7 @@ This option allows you to finetune the pretrained model on custom dataset in an 
 **Step 1: Prepare dataset (Optional)**
 
 Take **dielectric constant** (`eps`) as an example; you can also replace it with your own property prediction task using the same structure.
-Each dataset should be stored under a dedicated subdirectory inside `datasets/`, with a `.csv` file containing two columns:
+Each dataset should be stored under a dedicated subdirectory inside `../datasets/`, with a `.csv` file containing two columns:
 ```
 smiles,value
 *CC(*)C,2.61
@@ -108,9 +108,9 @@ smiles,value
 - `smiles`: The SMILES string of the repeating unit, where the dummy atoms (*) mark the repeating sites
 - `value`: Target property (e.g., dielectric constant, glass temperature, band gap, etc.)
 
-If using your own dataset, save it to `datasets/YOUR_DATASET/YOUR_DATASET.csv`. You can organize multiple datasets like this:
+If using your own dataset, save it to `../datasets/YOUR_DATASET/YOUR_DATASET.csv`. You can organize multiple datasets like this:
 ```
-datasets/
+../datasets/
 ├── eps/
 │   └── eps.csv
 ├── YOUR_DATASET/
@@ -150,14 +150,14 @@ If you are using your own dataset, open and modify `extract_features_example.sh`
 
 ## :compass: Full Training Workflow
 This section provides a complete pipeline from raw data to model evaluation. 
- All commands in this section are assumed to be run from within the `PerioGT_common/scipts/` directory.
+ All commands in this section are assumed to be run from within the `PerioGT_common/scripts/` directory.
 ### 1. Data Preprocessing
 > *In the pretraining stage, we incorporate a set of physicochemical descriptors to complement the graph-based representation. Since computing these descriptors (Mordred) is time-consuming, we recommend downloading our precomputed version for convenience.*
 
 Download the following files from [link](https://zenodo.org/records/17035498): `pretrain_data_part1.zip`,`pretrain_data_part2.zip`,`pretrain_data_part3.zip`, and`pretrain_data_part4.zip`.
-After downloading, unzip each file and merge their contents into the `datasets/pretrain/` directory.
+After downloading, unzip each file and merge their contents into the `../datasets/pretrain/` directory.
 
-If you need to use your own pretraining dataset, place the `.csv` file (with a `smiles` column) into `datasets/pretrain/`. Then run:
+If you need to use your own pretraining dataset, place the `.csv` file (with a `smiles` column) into `../datasets/pretrain/`. Then run:
 ```
 python prepare_pt_dataset.py --data_path ../datasets/pretrain/ --dataset YOUR_PRETRAIN_DATASET --n_jobs 32 --n_rus 3
 ```
@@ -187,7 +187,7 @@ CUDA_VISIBLE_DEVICES=0,1,2 python -u -m torch.distributed.run \
 - Distributed training was adopted for efficient multi-GPU training. The following environment variables and flags control the distributed setup:
 `CUDA_VISIBLE_DEVICES`, `--nproc_per_node`, `--nnodes`, `--n_devices`.
 
->*The pretraining process takes 50 hours on three RTX 4090 GPUs. We also provide a pretrained checkpoint that can be downloaded from the [link](https://zenodo.org/records/17035498). Download `pretrained_ckpt.zip`, extract it, and place the `base.pth` file into `checkpoints/pretrained/light/`.*
+>*The pretraining process takes 50 hours on three RTX 4090 GPUs. We also provide a pretrained checkpoint that can be downloaded from the [link](https://zenodo.org/records/17035498). Download `pretrained_ckpt.zip`, extract it, and place the `base.pth` file into `../checkpoints/pretrained/light/`.*
 
 
 ### 3. Finetuning
@@ -203,7 +203,7 @@ python prepare_ft_dataset.py \
     --data_path ../datasets \
     --use_prompt
 ```
-- `--dataset`: Name of the dataset (should match the folder name under `datasets/`)
+- `--dataset`: Name of the dataset (should match the folder name under `../datasets/`)
 - `--model_path`: The model path used for computing the prompt
 - `--use_prompt`: Enables periodicity prompt encoding
 - `--n_jobs`: Number of worker processes used for parallel data preprocessing
@@ -242,7 +242,7 @@ python evaluation.py \
     --dropout 0 \
     --device cuda
 ```
-> *You can also download our finetuned checkpoints for direct evaluation. Please place the downloaded weights in the `checkpoints/eps/` directory.*
+> *You can also download our finetuned checkpoints for direct evaluation. Please place the downloaded weights in the `../checkpoints/eps/` directory.*
 
 ## :envelope: Contact
 If you have any questions, please feel free to contact us at 12129020@zju.edu.cn.
